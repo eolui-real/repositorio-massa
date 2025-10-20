@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Busca de Usuário Github</title>
+
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        img {
+            max-width: 150px;
+            border-radius: 50%;
+        }
+
+        #resultado {
+            margin-top: 20px;
+            border: 1px solid #DDD;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        input, button {
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            cursor: poniter;
+        }
+
+    </style>
+
+</head>
+<body>
+    <h1>Buscar usuário</h1>
+    <input type="text" id="username" placeholder="Digite seu usuário GitHub">
+    <button id="buscar">Buscar</button>
+
+    <div id="resultado"></div>
+
+
+    <script>
+        const input = document.getElementById('username');
+        const button = document.getElementById('buscar');
+        const resultado = document.getElementById('resultado');
+
+
+        button.addEventListener('click', () => {
+            const user = input.value.trim();
+            if (!user) {
+                resultado.innerHTML = '<p style="color: red;">Por favor, digite um nome de usuário.</p>';
+                return;
+            }
+
+
+            resultado.innerHTML = 'Carregando...';
+
+            fetch(`https://api.github.com/users/${user}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Usuário não encontrado');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    resultado.innerHTML = `
+                        <img src="${data.avatar_url}" alt = "Avatar do ${data.login}" />
+                        <h2>${data.name || data.login}</h2>
+                        <p><strong>Bio:</strong> ${data.bio || 'Sem bio disponível'}</p>
+                        <p><strong>Repositórios públicos:</strong> ${data.public_repos}</p>
+                        <p><strong>Seguidores:</strong> ${data.followers}</p>
+                        <p><a href="${data.html_url}" target="_blank">Ver Perfil no Github</a></p>
+                        `;
+                })
+                .catch(error => {
+                    resultado.innerHTML = `<p style="color: red;">${error.message}</p>`;
+                });
+        });
+
+
+    </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>
